@@ -160,6 +160,30 @@ const DS_NGUON = (() => {
 })();
 const SO_CAU_DE = new Map(DS_NGUON.map((d) => [d.id, d.soCau]));
 let timNguon = "";
+let dangSuaMa = "";
+let moDapAn = false;
+
+function banCau(de, ma, cau) {
+  const s = de.sua?.[ma];
+  const n = cau.cac_y.length;
+  const deGoc = n === 1 ? [cau.de_bai || "", cau.cac_y[0].noi_dung || ""].filter(Boolean).join("\n") : cau.de_bai || "";
+  if (!s) {
+    return {
+      daSua: false,
+      de_bai: deGoc,
+      cac_y: cau.cac_y.map((y) => ({ ...y, noi_dung: n === 1 ? "" : y.noi_dung || "", dap_an: y.dap_an || "" })),
+    };
+  }
+  return {
+    daSua: true,
+    de_bai: s.de_bai ?? deGoc,
+    cac_y: cau.cac_y.map((y, i) => ({
+      ...y,
+      noi_dung: n === 1 ? "" : (s.noi_dung?.[i] ?? y.noi_dung ?? ""),
+      dap_an: s.dap_an?.[i] ?? y.dap_an ?? "",
+    })),
+  };
+}
 
 function taoDe(khuon) {
   const deId = khuon.startsWith("de:") ? khuon.slice(3) : "";
@@ -174,6 +198,7 @@ function taoDe(khuon) {
   const chon = GHEP.ghep(ct.vi_tri, kho, { daDung: nho.daDung, tranh });
   nho.so = (nho.so || 0) + 1;
   nho.khuon = khuon;
+  dangSuaMa = "";
   nho.de = { khuon, ma: String(nho.so).padStart(3, "0"), ten: ct.ten, thoi_gian: ct.thoi_gian, vi_tri: ct.vi_tri, nguonDe: chonDe, cau: {} };
   for (const v of ct.vi_tri) ghiCau(v.ma, chon[v.ma].id);
   luuNho();
@@ -188,6 +213,8 @@ function doiCau(ma) {
   const nguon = nho.de.nguonDe ? new Set(nho.de.nguonDe) : null;
   const kho = nguon ? CAC_CAU.filter((c) => nguon.has(c.de_id)) : CAC_CAU;
   const chon = GHEP.ghep(nho.de.vi_tri, kho, { daDung: nho.daDung, giu, tranh: [nho.de.cau[ma]] });
+  if (nho.de.sua) delete nho.de.sua[ma];
+  if (dangSuaMa === ma) dangSuaMa = "";
   ghiCau(ma, chon[ma].id);
   luuNho();
 }
@@ -202,21 +229,47 @@ function dungDe(de) {
   const nhanY = (phan, i, n) => (n === 1 ? "" : phan ? `${String.fromCharCode(97 + i)})` : `${i + 1})`);
   const dau = (trai) => `<div class="dau-de"><p><b>${trai}</b><br>Mã đề: ${de.ma}</p><p><b>${thoat(de.ten.toUpperCase())}</b><br>Môn: TOÁN<br>Thời gian làm bài: ${de.thoi_gian} phút</p></div>`;
   const tieuDe = (so, ds) => `<h3>Câu ${thoat(so)} <i>(${soDiem(ds.reduce((a, x) => a + x.v.diem, 0))} điểm)</i></h3>`;
+  const formSua = (v, phan, ban) => {
+    const n = ban.cac_y.length;
+    const oY = n === 1
+      ? `<label>Đề bài<textarea name="de_bai" rows="4">${thoat(ban.de_bai)}</textarea></label>
+         <label>Đáp án<textarea name="da_0" rows="5">${thoat(ban.cac_y[0].dap_an)}</textarea></label>`
+      : `<label>Đề bài chung<textarea name="de_bai" rows="3">${thoat(ban.de_bai)}</textarea></label>
+         ${ban.cac_y.map((y, i) => `<div class="sua-y"><b>Ý ${thoat(nhanY(phan, i, n))}</b>
+           <label>Nội dung ý<textarea name="y_${i}" rows="2">${thoat(y.noi_dung)}</textarea></label>
+           <label>Đáp án ý<textarea name="da_${i}" rows="4">${thoat(y.dap_an)}</textarea></label></div>`).join("")}`;
+    return `<form class="sua-cau" data-form-sua="${thoat(v.ma)}">
+      <p class="phu">Chỉnh sửa chỉ lưu trên bản nháp đề này để in/lưu PDF, không đổi ngân hàng gốc. Công thức viết trong <code>$...$</code>.</p>
+      ${oY}
+      <div class="sua-nut">
+        <button type="submit" class="chinh">Lưu sửa</button>
+        <button type="button" data-huy-sua>Hủy</button>
+        ${ban.daSua ? `<button type="button" data-khoi-phuc="${thoat(v.ma)}">Khôi phục gốc</button>` : ""}
+      </div>
+    </form>`;
+  };
   let hs = dau("ĐỀ LUYỆN TẬP"), da = dau("ĐÁP ÁN – THANG ĐIỂM");
   for (const [so, ds] of bai) {
     hs += tieuDe(so, ds);
     da += tieuDe(so, ds);
     for (const { v, phan, cau, diem } of ds) {
-      const n = cau.cac_y.length;
-      const than = vanBan([cau.de_bai || "", n === 1 ? cau.cac_y[0].noi_dung || "" : ""].join("\n"));
-      hs += `<div class="phan"><button class="doi" data-doi="${thoat(v.ma)}" aria-label="Đổi câu ${thoat(v.ma)}">Đổi câu</button>
+      const ban = banCau(de, v.ma, cau);
+      const n = ban.cac_y.length;
+      const than = vanBan([ban.de_bai, n === 1 ? ban.cac_y[0].noi_dung : ""].join("\n"));
+      const dangSua = dangSuaMa === v.ma;
+      hs += `<div class="phan"><span class="hanh-dong-cau">
+          ${ban.daSua ? '<span class="nhan-sua">Đã sửa nháp</span>' : ""}
+          <button type="button" class="doi" data-sua="${thoat(v.ma)}" aria-label="Sửa câu ${thoat(v.ma)}">${dangSua ? "Đóng" : "Sửa"}</button>
+          <button type="button" class="doi" data-doi="${thoat(v.ma)}" aria-label="Đổi câu ${thoat(v.ma)}">Đổi câu</button>
+        </span>
         ${kemNhan(phan ? `<b>${thoat(phan)})</b>` : "", than)}${hinh(cau.hinh)}
-        ${cau.cac_y.map((y, i) => (n > 1 ? kemNhan(nhanY(phan, i, n), vanBan(y.noi_dung || "")) : "") + hinh(y.hinh)).join("")}</div>`;
+        ${ban.cac_y.map((y, i) => (n > 1 ? kemNhan(nhanY(phan, i, n), vanBan(y.noi_dung)) : "") + hinh(y.hinh)).join("")}
+        ${dangSua ? formSua(v, phan, ban) : ""}</div>`;
       const giu = cau.cac_y.every((y, i) => y.diem !== null && Math.abs(y.diem - diem[i]) < 1e-6);
-      da += cau.cac_y.map((y, i) => {
+      da += ban.cac_y.map((y, i) => {
         const nhan = [phan ? `${phan})` : "", nhanY(phan, i, n)].filter(Boolean).join(" ");
         return kemNhan(`${nhan ? `<b>${thoat(nhan)}</b> ` : ""}<i>(${soDiem(diem[i])} điểm)</i>`, vanBan(y.dap_an || "Chưa có đáp án.", giu)) + hinh(y.hinh_dap_an);
-      }).join("") + `<p class="nguon">Nguồn: ${thoat(tenDe(cau))}, câu ${thoat(cau.vi_tri)}${laAI(cau) ? "; lời giải do AI" : ""}.</p>`;
+      }).join("") + `<p class="nguon">Nguồn: ${thoat(tenDe(cau))}, câu ${thoat(cau.vi_tri)}${laAI(cau) ? "; lời giải do AI" : ""}${ban.daSua ? "; đã sửa nháp" : ""}.</p>`;
     }
   }
   return [`${hs}<p class="het">----- HẾT -----</p>`, da];
@@ -232,7 +285,7 @@ function trangTaoDe(_, bao = "") {
     const ghiNguon = nho.de.nguonDe?.length ? `<p class="phu">Trộn từ ${nho.de.nguonDe.length} đề đã chọn.</p>` : "";
     phan = `<div class="nut"><button data-in="de">In đề hoặc lưu PDF</button><button data-in="da">In đáp án</button></div>
       ${ghiNguon}<div class="to" id="to-de">${hs}</div>
-      <details class="xem-da"><summary>Xem đáp án của đề này</summary><div class="to" id="to-da">${da}</div></details>`;
+      <details class="xem-da"${moDapAn ? " open" : ""}><summary>Xem đáp án của đề này</summary><div class="to" id="to-da">${da}</div></details>`;
   }
   CHINH.innerHTML = `<section class="mot-cot"><h1>Tạo đề</h1>
     <div class="loc"><label class="rong">Loại đề<select id="khuon">
@@ -304,7 +357,44 @@ function trangTaoDe(_, bao = "") {
   const thu = (viec) => { let loi = ""; try { viec(); } catch (e) { loi = e.message; } trangTaoDe(null, loi); };
   document.getElementById("tao").onclick = () => { thu(() => taoDe(oKhuon.value)); };
   for (const b of CHINH.querySelectorAll("[data-doi]")) b.onclick = () => { const y = scrollY; thu(() => doiCau(b.dataset.doi)); scrollTo(0, y); };
+  for (const b of CHINH.querySelectorAll("[data-sua]")) b.onclick = () => {
+    const y = scrollY;
+    dangSuaMa = dangSuaMa === b.dataset.sua ? "" : b.dataset.sua;
+    trangTaoDe();
+    scrollTo(0, y);
+  };
+  for (const f of CHINH.querySelectorAll("[data-form-sua]")) {
+    f.onsubmit = (e) => {
+      e.preventDefault();
+      const ma = f.dataset.formSua;
+      const cau = THEO_ID.get(nho.de.cau[ma]);
+      const n = cau.cac_y.length;
+      const fd = new FormData(f);
+      nho.de.sua ||= {};
+      nho.de.sua[ma] = {
+        de_bai: fd.get("de_bai") ?? "",
+        noi_dung: n === 1 ? [""] : cau.cac_y.map((_, i) => fd.get(`y_${i}`) ?? ""),
+        dap_an: cau.cac_y.map((_, i) => fd.get(`da_${i}`) ?? ""),
+      };
+      luuNho();
+      dangSuaMa = "";
+      const y = scrollY;
+      trangTaoDe();
+      scrollTo(0, y);
+    };
+  }
+  for (const b of CHINH.querySelectorAll("[data-huy-sua]")) b.onclick = () => { const y = scrollY; dangSuaMa = ""; trangTaoDe(); scrollTo(0, y); };
+  for (const b of CHINH.querySelectorAll("[data-khoi-phuc]")) b.onclick = () => {
+    const y = scrollY;
+    if (nho.de?.sua) delete nho.de.sua[b.dataset.khoiPhuc];
+    luuNho();
+    dangSuaMa = "";
+    trangTaoDe();
+    scrollTo(0, y);
+  };
   for (const b of CHINH.querySelectorAll("[data-in]")) b.onclick = () => inTo(b.dataset.in);
+  const xemDa = CHINH.querySelector(".xem-da");
+  if (xemDa) xemDa.ontoggle = () => { moDapAn = xemDa.open; };
 }
 async function inTo(phan) {
   const cu = document.title, xem = CHINH.querySelector(".xem-da"), mo = xem.open;
