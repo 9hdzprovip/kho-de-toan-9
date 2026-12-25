@@ -2,7 +2,7 @@
 
 Câu hỏi Toán 9 xếp theo dạng, có đáp án, và công cụ tạo đề luyện tập ngay trên trình duyệt.
 
-**Mở trang:** <https://9hdzprovip.github.io/kho-de-toan-9/>
+**Mở trang:** <https://khodetoan9.new.tg/>
 
 - Câu hỏi lấy từ đề của các trường và phòng giáo dục ở Hà Nội, đăng trên [thcs.toanmath.com](https://thcs.toanmath.com). Bản quyền đề thuộc về nơi ra đề.
 - Lời giải ghi "AI giải" chưa được giáo viên kiểm tra hết và có thể sai.
