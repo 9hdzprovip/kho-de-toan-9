@@ -1,5 +1,6 @@
 "use strict";
-const { nhom: NHOM, cau_truc: CAU_TRUC, cac_de: CAC_DE, cac_cau: CAC_CAU } = window.KHO;
+const { nhom: NHOM, cau_truc: CAU_TRUC, thu_tu_de: THU_TU_GOC, cac_de: CAC_DE, cac_cau: CAC_CAU } = window.KHO;
+const THU_TU_DE = THU_TU_GOC || Object.keys(CAC_DE);
 const MOI_TRANG = 10;
 const MUC_DO = { nhan_biet: "Nhận biết", thong_hieu: "Thông hiểu", van_dung: "Vận dụng", van_dung_cao: "Vận dụng cao" };
 const TEN_DANG = Object.fromEntries(NHOM.flatMap((n) => n.dang.map((d) => [d.ma, d.ten])));
@@ -147,17 +148,33 @@ const NHO = "kho-de-toan-9";
 const nho = (() => { try { return JSON.parse(localStorage.getItem(NHO)) || {}; } catch { return {}; } })();
 nho.daDung ||= {};
 const luuNho = () => { try { localStorage.setItem(NHO, JSON.stringify(nho)); } catch { /* Trình duyệt chặn lưu thì vẫn dùng được, chỉ không nhớ. */ } };
-const KHUON_DE = Object.keys(CAC_DE).filter((id) => GHEP.khuonTuDe(CAC_CAU, id));
+const KHUON_DE = THU_TU_DE.filter((id) => GHEP.khuonTuDe(CAC_CAU, id));
+const DS_NGUON = (() => {
+  const dem = new Map();
+  for (const c of CAC_CAU) dem.set(c.de_id, (dem.get(c.de_id) || 0) + 1);
+  return [...dem.entries()].map(([id, soCau]) => {
+    const d = CAC_DE[id];
+    const ten = d ? d.tieu_de : "Đề tuyển sinh vào 10 Hà Nội 2025";
+    return { id, ten, soCau, tim: boDau(d ? `${d.truong} ${d.tieu_de}` : ten) };
+  });
+})();
+const SO_CAU_DE = new Map(DS_NGUON.map((d) => [d.id, d.soCau]));
+let timNguon = "";
 
 function taoDe(khuon) {
   const deId = khuon.startsWith("de:") ? khuon.slice(3) : "";
   const ct = deId
     ? { ten: "Đề luyện tập Toán 9", thoi_gian: 90, vi_tri: GHEP.khuonTuDe(CAC_CAU, deId) }
     : CAU_TRUC.find((x) => x.ma === khuon);
-  const tranh = deId ? CAC_CAU.filter((c) => c.de_id === deId).map((c) => c.id) : [];
-  const chon = GHEP.ghep(ct.vi_tri, CAC_CAU, { daDung: nho.daDung, tranh });
+  const chonDe = nho.cheDo === "chon" ? (nho.chonDe || []).filter((id) => SO_CAU_DE.has(id)) : null;
+  if (chonDe && !chonDe.length) throw new Error("Hãy chọn ít nhất một đề.");
+  const nguon = chonDe ? new Set(chonDe) : null;
+  const kho = nguon ? CAC_CAU.filter((c) => nguon.has(c.de_id)) : CAC_CAU;
+  const tranh = deId ? kho.filter((c) => c.de_id === deId).map((c) => c.id) : [];
+  const chon = GHEP.ghep(ct.vi_tri, kho, { daDung: nho.daDung, tranh });
   nho.so = (nho.so || 0) + 1;
-  nho.de = { khuon, ma: String(nho.so).padStart(3, "0"), ten: ct.ten, thoi_gian: ct.thoi_gian, vi_tri: ct.vi_tri, cau: {} };
+  nho.khuon = khuon;
+  nho.de = { khuon, ma: String(nho.so).padStart(3, "0"), ten: ct.ten, thoi_gian: ct.thoi_gian, vi_tri: ct.vi_tri, nguonDe: chonDe, cau: {} };
   for (const v of ct.vi_tri) ghiCau(v.ma, chon[v.ma].id);
   luuNho();
 }
@@ -168,7 +185,9 @@ function ghiCau(ma, id) {
 function doiCau(ma) {
   const giu = { ...nho.de.cau };
   delete giu[ma];
-  const chon = GHEP.ghep(nho.de.vi_tri, CAC_CAU, { daDung: nho.daDung, giu, tranh: [nho.de.cau[ma]] });
+  const nguon = nho.de.nguonDe ? new Set(nho.de.nguonDe) : null;
+  const kho = nguon ? CAC_CAU.filter((c) => nguon.has(c.de_id)) : CAC_CAU;
+  const chon = GHEP.ghep(nho.de.vi_tri, kho, { daDung: nho.daDung, giu, tranh: [nho.de.cau[ma]] });
   ghiCau(ma, chon[ma].id);
   luuNho();
 }
@@ -203,14 +222,16 @@ function dungDe(de) {
   return [`${hs}<p class="het">----- HẾT -----</p>`, da];
 }
 function trangTaoDe(_, bao = "") {
-  const khuon = nho.de?.khuon || "vao-10";
+  const khuon = nho.khuon || nho.de?.khuon || "vao-10";
+  const cheDo = nho.cheDo === "chon" ? "chon" : "tat_ca";
   const chon = (v, t) => `<option value="${v}"${v === khuon ? " selected" : ""}>${thoat(t)}</option>`;
   let phan = "";
   // Kho được cập nhật thì câu của đề cũ có thể không còn.
   if (nho.de && Object.values(nho.de.cau).every((id) => THEO_ID.has(id))) {
     const [hs, da] = dungDe(nho.de);
+    const ghiNguon = nho.de.nguonDe?.length ? `<p class="phu">Trộn từ ${nho.de.nguonDe.length} đề đã chọn.</p>` : "";
     phan = `<div class="nut"><button data-in="de">In đề hoặc lưu PDF</button><button data-in="da">In đáp án</button></div>
-      <div class="to" id="to-de">${hs}</div>
+      ${ghiNguon}<div class="to" id="to-de">${hs}</div>
       <details class="xem-da"><summary>Xem đáp án của đề này</summary><div class="to" id="to-da">${da}</div></details>`;
   }
   CHINH.innerHTML = `<section class="mot-cot"><h1>Tạo đề</h1>
@@ -218,9 +239,70 @@ function trangTaoDe(_, bao = "") {
       <optgroup label="Theo cấu trúc">${CAU_TRUC.map((c) => chon(c.ma, c.ten)).join("")}</optgroup>
       <optgroup label="Giống khuôn một đề thật">${KHUON_DE.map((id) => chon(`de:${id}`, CAC_DE[id].tieu_de)).join("")}</optgroup>
     </select></label><button class="chinh" id="tao">Tạo đề mới</button></div>
+    <div class="nguon-che-do" role="radiogroup" aria-label="Nguồn câu hỏi">
+      <label><input type="radio" name="che-do" value="tat_ca"${cheDo === "tat_ca" ? " checked" : ""}> Tất cả đề (${DS_NGUON.length} đề)</label>
+      <label><input type="radio" name="che-do" value="chon"${cheDo === "chon" ? " checked" : ""}> Chọn một số đề</label>
+    </div>
+    <div class="chon-de" id="chon-de"${cheDo === "chon" ? "" : " hidden"}>
+      <div class="chon-dau">
+        <input type="search" id="tim-nguon" value="${thoat(timNguon)}" placeholder="Tìm theo trường, tháng, năm học...">
+        <button type="button" id="chon-loc">Chọn các đề đang hiện</button>
+        <button type="button" id="bo-chon">Bỏ chọn hết</button>
+      </div>
+      <p class="phu" id="tom-tat-nguon"></p>
+      <div class="ds-chon" id="ds-chon"></div>
+    </div>
     <p class="loi" role="alert">${thoat(bao)}</p>${phan || '<p class="trong">Chọn loại đề rồi bấm Tạo đề mới. Mỗi lần bấm ra một đề khác.</p>'}</section>`;
+  const tapChon = () => new Set((nho.chonDe || []).filter((id) => SO_CAU_DE.has(id)));
+  const dangLoc = () => {
+    const tu = boDau(timNguon).split(/\s+/).filter(Boolean);
+    return DS_NGUON.filter((d) => tu.every((t) => d.tim.includes(t)));
+  };
+  const veNguon = () => {
+    const daChon = tapChon();
+    const soCau = [...daChon].reduce((a, id) => a + (SO_CAU_DE.get(id) || 0), 0);
+    document.getElementById("tom-tat-nguon").textContent = daChon.size
+      ? `Đã chọn ${daChon.size} đề (${soCau} câu dùng được).`
+      : "Chưa chọn đề nào. Hãy tích chọn ít nhất một đề bên dưới.";
+    const ds = dangLoc();
+    const nutLoc = document.getElementById("chon-loc");
+    nutLoc.textContent = timNguon.trim() ? `Chọn ${ds.length} đề đang hiện` : "Chọn tất cả";
+    nutLoc.disabled = !ds.length;
+    document.getElementById("bo-chon").disabled = !daChon.size;
+    document.getElementById("ds-chon").innerHTML = ds.length
+      ? ds.map((d) => `<label><input type="checkbox" value="${thoat(d.id)}"${daChon.has(d.id) ? " checked" : ""}><span>${thoat(d.ten)} <small>(${d.soCau} câu)</small></span></label>`).join("")
+      : '<p class="phu">Không tìm thấy đề nào khớp.</p>';
+  };
+  veNguon();
+  const oKhuon = document.getElementById("khuon");
+  oKhuon.onchange = () => { nho.khuon = oKhuon.value; luuNho(); };
+  for (const r of CHINH.querySelectorAll('input[name="che-do"]')) {
+    r.onchange = () => {
+      nho.cheDo = r.value;
+      document.getElementById("chon-de").hidden = r.value !== "chon";
+      luuNho();
+    };
+  }
+  document.getElementById("tim-nguon").oninput = (e) => { timNguon = e.target.value; veNguon(); };
+  document.getElementById("ds-chon").onchange = (e) => {
+    const o = e.target;
+    if (!o.matches?.('input[type="checkbox"]')) return;
+    const daChon = tapChon();
+    if (o.checked) daChon.add(o.value); else daChon.delete(o.value);
+    nho.chonDe = [...daChon];
+    luuNho();
+    veNguon();
+  };
+  document.getElementById("chon-loc").onclick = () => {
+    const daChon = tapChon();
+    for (const d of dangLoc()) daChon.add(d.id);
+    nho.chonDe = [...daChon];
+    luuNho();
+    veNguon();
+  };
+  document.getElementById("bo-chon").onclick = () => { nho.chonDe = []; luuNho(); veNguon(); };
   const thu = (viec) => { let loi = ""; try { viec(); } catch (e) { loi = e.message; } trangTaoDe(null, loi); };
-  document.getElementById("tao").onclick = () => { const k = document.getElementById("khuon").value; thu(() => taoDe(k)); };
+  document.getElementById("tao").onclick = () => { thu(() => taoDe(oKhuon.value)); };
   for (const b of CHINH.querySelectorAll("[data-doi]")) b.onclick = () => { const y = scrollY; thu(() => doiCau(b.dataset.doi)); scrollTo(0, y); };
   for (const b of CHINH.querySelectorAll("[data-in]")) b.onclick = () => inTo(b.dataset.in);
 }
@@ -250,8 +332,11 @@ function trangDe([id]) {
   const ve = () => {
     timDe = o.value;
     const tu = boDau(timDe).split(/\s+/).filter(Boolean);
-    const ds = Object.entries(CAC_DE).filter(([, d]) => { const c = boDau(`${d.truong} ${d.tieu_de}`); return tu.every((t) => c.includes(t)); });
-    document.getElementById("ds-de").innerHTML = `<p class="phu">${ds.length} đề</p><ul class="ds-de">${ds.map(([i, d]) => `<li><a href="#/de/${i}">${thoat(d.tieu_de)}</a></li>`).join("")}</ul>`;
+    const ds = THU_TU_DE.map((i) => [i, CAC_DE[i]]).filter(([, d]) => { const c = boDau(`${d.truong} ${d.tieu_de}`); return tu.every((t) => c.includes(t)); });
+    document.getElementById("ds-de").innerHTML = `<p class="phu">${ds.length} đề</p><ul class="ds-de">${ds.map(([i, d]) => {
+      const the = [d.nam_hoc, d.hoc_ki && `Học kì ${d.hoc_ki}`, SO_CAU_DE.get(i) && `${SO_CAU_DE.get(i)} câu`].filter(Boolean);
+      return `<li><a href="#/de/${i}"><strong>${thoat(d.tieu_de)}</strong><span class="nhan-de">${the.map((t) => `<span>${thoat(t)}</span>`).join("")}</span></a></li>`;
+    }).join("")}</ul>`;
   };
   o.oninput = ve;
   ve();
