@@ -188,7 +188,7 @@ function banCau(de, ma, cau) {
 function taoDe(khuon) {
   const deId = khuon.startsWith("de:") ? khuon.slice(3) : "";
   const ct = deId
-    ? { ten: "Đề luyện tập Toán 9", thoi_gian: 90, vi_tri: GHEP.khuonTuDe(CAC_CAU, deId) }
+    ? { ten: "Đề luyện tập Toán 9", thoi_gian: CAC_DE[deId].thoi_gian || 90, vi_tri: GHEP.khuonTuDe(CAC_CAU, deId) }
     : CAU_TRUC.find((x) => x.ma === khuon);
   const chonDe = nho.cheDo === "chon" ? (nho.chonDe || []).filter((id) => SO_CAU_DE.has(id)) : null;
   if (chonDe && !chonDe.length) throw new Error("Hãy chọn ít nhất một đề.");

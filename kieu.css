@@ -162,6 +162,18 @@ summary { cursor: pointer; color: var(--chinh); font-weight: 600; padding: 4px 0
 .nhan-de { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .cuoi-trang { border-top: 1px solid var(--vien); padding: 18px 20px 28px; color: var(--mo); font-size: .88rem; text-align: center; }
+.lien-he {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; text-align: left;
+  max-width: 700px; margin: 4px auto 18px; padding: 16px 20px; background: var(--giay); border: 1px solid var(--vien); border-radius: 14px; box-shadow: var(--bong);
+}
+.lien-he p { margin: 0; }
+.lien-he b, .lien-he span { display: block; }
+.lien-he b { color: var(--chu); font-size: 1rem; }
+.lien-he a {
+  display: inline-flex; align-items: center; gap: 9px; padding: 10px 16px; border-radius: 10px;
+  background: var(--chinh-nhat); color: var(--chinh); font-size: .95rem; font-weight: 600; text-decoration: none;
+}
+.lien-he a:hover { background: #3543b8; color: #fff; }
 
 @media (max-width: 820px) {
   main { padding: 16px 14px 32px; }
@@ -174,6 +186,7 @@ summary { cursor: pointer; color: var(--chinh); font-weight: 600; padding: 4px 0
   .nhom a { white-space: nowrap; background: var(--giay); border: 1px solid var(--vien); }
   .cau, .to { padding: 15px; }
   .loc label:not(.rong) { flex: 1 1 130px; } .loc label > * { width: 100%; }
+  .lien-he a { width: 100%; justify-content: center; }
   .nguon-che-do { display: flex; width: 100%; }
   .nguon-che-do label { flex: 1; justify-content: center; }
 }
