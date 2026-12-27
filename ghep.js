@@ -37,6 +37,7 @@
   }
 
   function phuHop(v, cau) {
+    if (cau.trac_nghiem) return false; // khuôn đề đều là tự luận
     const cg = v.cach_giai || [];
     if (cg.length && cau.cac_y.some((y) => !cg.includes(y.cach_giai))) return false;
     if (v.hoc_ki && hocKi(cau) > v.hoc_ki) return false;
