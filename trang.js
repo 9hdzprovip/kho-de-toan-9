@@ -406,8 +406,60 @@ async function inTo(phan) {
   print();
 }
 
+/* ---------- Trang chủ ---------- */
+const LOAI_DE = { giua: "Giữa kì", cuoi: "Cuối kì", khao_sat: "Khảo sát, kiểm tra", de_cuong: "Đề cương ôn tập" };
+const loaiDe = (d) => {
+  const t = d.tieu_de.toLowerCase();
+  if (/đề cương|ôn tập/.test(t)) return "de_cuong";
+  return /giữa (học )?k|giữa hk/.test(t) ? "giua" : /cuối (học )?k|cuối hk|học k[ìỳ]/.test(t) ? "cuoi" : "khao_sat";
+};
+const soDep = (n) => n.toLocaleString("vi-VN");
+const demTheo = (ds, khoa) => ds.reduce((m, x) => m.set(khoa(x), (m.get(khoa(x)) || 0) + 1), new Map());
+let luotVao; // Hỏi GoatCounter một lần mỗi lần mở web.
+
+// hang: [tên, số, đường dẫn, thuộc tính thêm]
+function thanhNgang(tieuDe, chuThich, hang) {
+  const max = Math.max(...hang.map((h) => h[1]));
+  return `<section class="khung"><h2>${tieuDe}</h2><p class="phu">${chuThich}</p><ul class="thanh">${hang.map(([ten, so, duong, them = ""]) => {
+    const trong = `<span class="ten">${thoat(ten)}</span><span class="cot"><i style="width:${((so / max) * 100).toFixed(1)}%"></i><b>${soDep(so)}</b></span>`;
+    return `<li>${duong ? `<a href="${duong}"${them}>${trong}</a>` : `<div>${trong}</div>`}</li>`;
+  }).join("")}</ul></section>`;
+}
+function trangChu() {
+  const cacDe = Object.values(CAC_DE);
+  const theoLoai = demTheo(cacDe, loaiDe), theoNam = demTheo(cacDe, (d) => d.nam_hoc), theoTruong = demTheo(cacDe, (d) => d.truong);
+  const theoMuc = demTheo(CAC_CAU.flatMap((c) => c.cac_y), (y) => y.muc_do);
+  const giam = (a, b) => b[1] - a[1];
+  const o = (so, ten) => `<div class="o-so"><b>${so}</b><span>${ten}</span></div>`;
+  CHINH.innerHTML = `<div class="trang-chu">
+    <section class="mo-dau"><h1>Kho đề Toán 9 Hà Nội</h1>
+      <p>Đề của các trường ở Hà Nội, tách thành từng câu, xếp theo dạng và có đáp án.</p>
+      <p class="nut"><a class="nut-chinh" href="#/tao-de">Tạo đề luyện tập</a><a class="nut-phu" href="#/dang">Xem câu theo dạng</a></p></section>
+    <div class="cac-o">${o(soDep(cacDe.length), "đề")}${o(soDep(CAC_CAU.length), "câu hỏi")}${o(soDep(theoTruong.size), "trường và phòng giáo dục")}<div class="o-so" id="luot-vao" hidden><b></b><span>lượt vào web</span></div></div>
+    <section class="khung"><h2>Mới thêm</h2><ul class="moi">${THU_TU_DE.slice(0, 5).map((i) => `<li><a href="#/de/${i}">${thoat(CAC_DE[i].tieu_de)}</a> <small>${soDep(SO_CAU_DE.get(i) || 0)} câu</small></li>`).join("")}</ul></section>
+    <div class="hai-khung">
+      ${thanhNgang("Câu hỏi theo dạng bài", "Số câu của mỗi nhóm. Câu có nhiều ý có thể nằm ở nhiều nhóm.", NHOM.filter((n) => demNhom[n.ma]).map((n) => [n.ten, demNhom[n.ma], `#/dang/${n.ma}`]).sort(giam))}
+      <div>
+        ${thanhNgang("Theo loại đề", "Số đề", Object.entries(LOAI_DE).filter(([k]) => theoLoai.get(k)).map(([k, ten]) => [ten, theoLoai.get(k), "#/de", ` data-mo-loai="${k}"`]))}
+        ${thanhNgang("Theo năm học", "Số đề", [...theoNam].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([n, so]) => [n.replace("-", " – "), so]))}
+        ${thanhNgang("Theo mức độ", "Số ý", Object.entries(MUC_DO).map(([k, ten]) => [ten, theoMuc.get(k) || 0]))}
+      </div>
+    </div>
+    ${thanhNgang("Trường có nhiều đề nhất", "Số đề, bấm vào để xem", [...theoTruong].sort(giam).slice(0, 8).map(([ten, so]) => [ten, so, "#/de", ` data-mo-truong="${thoat(ten)}"`]))}
+  </div>`;
+  for (const a of CHINH.querySelectorAll("[data-mo-loai], [data-mo-truong]"))
+    a.addEventListener("click", () => { locLoai = a.dataset.moLoai || ""; timDe = a.dataset.moTruong || ""; });
+  // Bị chặn hoặc chưa bật bộ đếm công khai thì ẩn ô này.
+  luotVao ||= fetch("https://khodetoan9.goatcounter.com/counter/%2F.json").then((r) => (r.ok ? r.json() : null)).then((x) => Number(String(x?.count ?? "").replace(/\D/g, ""))).catch(() => 0);
+  luotVao.then((n) => {
+    const e = document.getElementById("luot-vao");
+    if (n && e) { e.querySelector("b").textContent = soDep(n); e.hidden = false; }
+  });
+}
+
 /* ---------- Trang: đề các trường ---------- */
 let timDe = "";
+let locLoai = "";
 function trangDe([id]) {
   const de = CAC_DE[id];
   if (de) {
@@ -417,26 +469,27 @@ function trangDe([id]) {
     return;
   }
   CHINH.innerHTML = `<section class="mot-cot"><h1>Đề các trường</h1>
-    <div class="loc"><label class="rong">Tìm theo trường hoặc tên đề<input type="search" id="tim-de" value="${thoat(timDe)}" placeholder="Ví dụ: Cầu Giấy, cuối kì 1"></label></div><div id="ds-de"></div></section>`;
-  const o = document.getElementById("tim-de");
+    <div class="loc">${oChon("loai", "Loại", [["", "Tất cả"], ...Object.entries(LOAI_DE).filter(([k]) => Object.values(CAC_DE).some((d) => loaiDe(d) === k))], locLoai)}<label class="rong">Tìm theo trường hoặc tên đề<input type="search" id="tim-de" value="${thoat(timDe)}" placeholder="Ví dụ: Cầu Giấy, cuối kì 1"></label></div><div id="ds-de"></div></section>`;
+  const o = document.getElementById("tim-de"), oLoai = CHINH.querySelector('[data-loc="loai"]');
   const ve = () => {
     timDe = o.value;
+    locLoai = oLoai.value;
     const tu = boDau(timDe).split(/\s+/).filter(Boolean);
-    const ds = THU_TU_DE.map((i) => [i, CAC_DE[i]]).filter(([, d]) => { const c = boDau(`${d.truong} ${d.tieu_de}`); return tu.every((t) => c.includes(t)); });
+    const ds = THU_TU_DE.map((i) => [i, CAC_DE[i]]).filter(([, d]) => { const c = boDau(`${d.truong} ${d.tieu_de}`); return (!locLoai || loaiDe(d) === locLoai) && tu.every((t) => c.includes(t)); });
     document.getElementById("ds-de").innerHTML = `<p class="phu">${ds.length} đề</p><ul class="ds-de">${ds.map(([i, d]) => {
       const the = [d.nam_hoc, d.hoc_ki && `Học kì ${d.hoc_ki}`, SO_CAU_DE.get(i) && `${SO_CAU_DE.get(i)} câu`].filter(Boolean);
       return `<li><a href="#/de/${i}"><strong>${thoat(d.tieu_de)}</strong><span class="nhan-de">${the.map((t) => `<span>${thoat(t)}</span>`).join("")}</span></a></li>`;
     }).join("")}</ul>`;
   };
-  o.oninput = ve;
+  o.oninput = oLoai.oninput = ve;
   ve();
 }
 
 /* ---------- Điều hướng ---------- */
-const TRANG = { dang: trangDang, "tao-de": trangTaoDe, de: trangDe };
+const TRANG = { nha: trangChu, dang: trangDang, "tao-de": trangTaoDe, de: trangDe };
 function mo() {
   const [ten, ...con] = location.hash.replace(/^#\//, "").split("/").map(decodeURIComponent);
-  const t = TRANG[ten] ? ten : "dang";
+  const t = TRANG[ten] ? ten : "nha";
   for (const a of document.querySelectorAll("[data-trang]")) a.toggleAttribute("aria-current", a.dataset.trang === t);
   TRANG[t](TRANG[ten] ? con : []);
   scrollTo(0, 0);
