@@ -296,7 +296,7 @@ function banCau(de, ma, cau) {
 function taoDe(khuon) {
   const deId = khuon.startsWith("de:") ? khuon.slice(3) : "";
   const ct = deId
-    ? { ten: "Đề luyện tập Toán 9", thoi_gian: CAC_DE[deId].thoi_gian || 90, vi_tri: GHEP.khuonTuDe(CAC_CAU, deId) }
+    ? { ten: "Đề luyện tập Toán 9", thoi_gian: phutLam(CAC_DE[deId]), vi_tri: GHEP.khuonTuDe(CAC_CAU, deId) }
     : CAU_TRUC.find((x) => x.ma === khuon);
   const chonDe = nho.cheDo === "chon" ? nho.chonDe.filter((id) => SO_CAU_DE.has(id)) : null;
   if (chonDe && !chonDe.length) throw new Error("Hãy chọn ít nhất một đề.");
@@ -901,6 +901,8 @@ const loaiDe = (d) => {
   if (/đề cương|ôn tập/.test(t)) return "de_cuong";
   return /giữa (học )?k|giữa hk/.test(t) ? "giua" : /cuối (học )?k|cuối hk|học k[ìỳ]/.test(t) ? "cuoi" : "khao_sat";
 };
+// Đề vào lớp 10 làm 120 phút, riêng đề của trường Nguyễn Tất Thành là 90 phút.
+const phutLam = (d) => d.thoi_gian || (loaiDe(d) === "vao_10" && !/Nguyễn Tất Thành/.test(d.truong) ? 120 : 90);
 const soDep = (n) => n.toLocaleString("vi-VN");
 const demTheo = (ds, khoa) => ds.reduce((m, x) => m.set(khoa(x), (m.get(khoa(x)) || 0) + 1), new Map());
 let luotVao; // Hỏi GoatCounter một lần mỗi lần mở web.
