@@ -894,9 +894,10 @@ async function inRa(phan, boDe) {
 }
 
 /* ---------- Trang chủ ---------- */
-const LOAI_DE = { giua: "Giữa kì", cuoi: "Cuối kì", khao_sat: "Khảo sát, kiểm tra", de_cuong: "Đề cương ôn tập" };
+const LOAI_DE = { vao_10: "Vào lớp 10", giua: "Giữa kì", cuoi: "Cuối kì", khao_sat: "Khảo sát, kiểm tra", de_cuong: "Đề cương ôn tập" };
 const loaiDe = (d) => {
   const t = d.tieu_de.toLowerCase();
+  if (/vào (lớp )?10|tuyển sinh lớp 10/.test(t)) return "vao_10";
   if (/đề cương|ôn tập/.test(t)) return "de_cuong";
   return /giữa (học )?k|giữa hk/.test(t) ? "giua" : /cuối (học )?k|cuối hk|học k[ìỳ]/.test(t) ? "cuoi" : "khao_sat";
 };
@@ -961,7 +962,7 @@ function trangDe([id]) {
     const tu = tuTim(timDe);
     const ds = THU_TU_DE.map((i) => [i, CAC_DE[i]]).filter(([, d]) => { const c = boDau(`${d.truong} ${d.tieu_de}`); return (!locLoai || loaiDe(d) === locLoai) && tu.every((t) => c.includes(t)); });
     document.getElementById("ds-de").innerHTML = `<p class="phu">${ds.length} đề</p><ul class="ds-de">${ds.map(([i, d]) => {
-      const the = [d.nam_hoc, d.hoc_ki && `Học kì ${d.hoc_ki}`, SO_CAU_DE.get(i) && `${SO_CAU_DE.get(i)} câu`].filter(Boolean);
+      const the = [d.nam_hoc, loaiDe(d) !== "vao_10" && d.hoc_ki && `Học kì ${d.hoc_ki}`, SO_CAU_DE.get(i) && `${SO_CAU_DE.get(i)} câu`].filter(Boolean);
       return `<li><a href="#/de/${i}"><strong>${thoat(d.tieu_de)}</strong><span class="nhan-de">${the.map((t) => `<span>${thoat(t)}</span>`).join("")}</span></a></li>`;
     }).join("")}</ul>`;
   };
