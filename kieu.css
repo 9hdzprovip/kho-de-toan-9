@@ -282,7 +282,9 @@ a[target="_blank"] .bt { margin-left: 5px; vertical-align: -.16em; }
 .lien-he p { margin: 0; }
 .lien-he b, .lien-he span { display: block; }
 .lien-he b { color: var(--chu); }
+.lien-he .kenh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .lien-he a { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+.lien-he a .bt { margin-left: 0; vertical-align: 0; }
 
 @media (max-width: 1000px) {
   .ban-lam { grid-template: "ten" auto "bao" auto "chon" auto "de" auto "lichsu" auto / minmax(0, 1fr); }
