@@ -87,9 +87,26 @@ function vanBan(chu, giuDiem = true) {
   dongBang();
   return ra.join("");
 }
-const hinh = (ds) => (ds || []).map((h) => `<img class="hinh" src="hinh/${encodeURI(h)}" alt="Hình vẽ của câu hỏi">`).join("");
+const hinh = (ds) => (ds || []).map((h) => `<img class="hinh" src="hinh/${encodeURI(h)}" alt="Hình vẽ của câu hỏi" loading="lazy">`).join("");
 // Nhãn "a)" nằm cùng dòng với đoạn đầu.
 const kemNhan = (nhan, than) => (!nhan ? than : than.startsWith("<p>") ? `<p>${nhan} ${than.slice(3)}` : `<p>${nhan}</p>${than}`);
+
+// Bấm vào hình để phóng to xem rõ nét và tên điểm.
+document.addEventListener("click", (e) => {
+  const img = e.target.closest?.("img.hinh");
+  if (!img) return;
+  let hop = document.getElementById("phong-hinh");
+  if (!hop) {
+    hop = document.createElement("dialog");
+    hop.id = "phong-hinh";
+    hop.className = "hop-hinh";
+    hop.innerHTML = `<button type="button" class="dong-hinh" aria-label="Đóng hình">${bt("huy")}</button><img alt="Hình vẽ phóng to">`;
+    hop.addEventListener("click", (ev) => { if (ev.target === hop || ev.target.closest(".dong-hinh")) hop.close(); });
+    document.body.append(hop);
+  }
+  hop.querySelector("img").src = img.currentSrc || img.src;
+  hop.showModal();
+});
 
 /* ---------- Một câu hỏi ---------- */
 const laAI = (c) => c.nguon === "ai_giai" || c.nguon === "ai_toanmath";
@@ -120,12 +137,14 @@ document.addEventListener("toggle", (e) => {
   if (!d.matches?.("details[data-id]") || !d.open || d.dataset.xong) return;
   d.dataset.xong = 1;
   const c = THEO_ID.get(d.dataset.id);
-  d.querySelector(".dap-an").innerHTML = d.dataset.y.split(",").map((i) => {
-    const y = c.cac_y[i];
+  const dsY = d.dataset.y.split(",").map((i) => c.cac_y[i]);
+  const nhieuY = dsY.length > 1;
+  d.querySelector(".dap-an").innerHTML = dsY.map((y) => {
     const nhan = y.ky_hieu ? `<b>${thoat(y.ky_hieu)})</b>` : "";
     const anh = hinh(y.hinh_dap_an);
     const loi = vanBan(y.dap_an || "Chưa có đáp án.");
-    return anh ? `<div class="y-da">${nhan ? `<p class="nhan-da">${nhan}</p>` : ""}${anh}${loi}</div>` : kemNhan(nhan, loi);
+    if (anh) return `<div class="y-da${nhieuY ? " nhieu-y" : ""}">${nhan ? `<p class="nhan-da">${nhan}</p>` : ""}<div class="khung-hinh-da">${anh}</div>${loi}</div>`;
+    return nhieuY ? `<div class="y-da nhieu-y">${kemNhan(nhan, loi)}</div>` : kemNhan(nhan, loi);
   }).join("");
 }, true);
 
@@ -512,7 +531,7 @@ function dungDe(de, suaDuoc = true) {
         const dau = [nhan && `<b>${thoat(nhan)}</b>`, phieu ? "" : `<i>(${soDiem(diem[i])} điểm)</i>`].filter(Boolean).join(" ");
         const anh = hinh(y.hinh_dap_an);
         const loi = vanBan(y.dap_an || "Chưa có đáp án.", giu);
-        return anh ? `<div class="y-da">${dau ? `<p class="nhan-da">${dau}</p>` : ""}${anh}${loi}</div>` : kemNhan(dau, loi);
+        return anh ? `<div class="y-da">${dau ? `<p class="nhan-da">${dau}</p>` : ""}<div class="khung-hinh-da">${anh}</div>${loi}</div>` : kemNhan(dau, loi);
       }).join("") + `<p class="nguon">${ban.soMoi ? "Dựa theo" : "Nguồn:"} ${thoat(tenDe(cau))}, câu ${thoat(cau.vi_tri)}${ban.tuongTu ? "; số liệu đã đổi, đáp án do máy tính và kiểm tra lại" : ban.soMoi ? "; số liệu đã đổi so với đề gốc, đáp án đã sửa nháp" : `${laAI(cau) ? "; lời giải do AI" : ""}${ban.daSua ? "; đã sửa nháp" : ""}`}.</p>`;
     }
   }
