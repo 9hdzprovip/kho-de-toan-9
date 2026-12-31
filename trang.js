@@ -57,11 +57,20 @@ const boDau = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(
 const soDiem = (d) => (d % 1 ? String(d).replace(".", ",") : `${d},0`);
 const RE_DIEM = /\s*\[\d+(?:[.,]\d+)?\]\s*$/;
 
+const CACHE_KATEX = new Map();
+const katexNhanh = (x) => {
+  let ra = CACHE_KATEX.get(x);
+  if (ra === undefined) {
+    ra = katex.renderToString(x, { throwOnError: false });
+    if (CACHE_KATEX.size < 2500) CACHE_KATEX.set(x, ra);
+  }
+  return ra;
+};
 function vanBan(chu, giuDiem = true) {
   const ct = [];
   // Cất công thức đi trước, để dấu * và | bên trong không bị hiểu nhầm.
   const cat = chu.replace(/\$([^$]*)\$/g, (_, x) => {
-    ct.push(katex.renderToString(x, { throwOnError: false }));
+    ct.push(katexNhanh(x));
     return `\u0001${ct.length - 1}\u0001`;
   });
   const dong = (s) =>
@@ -89,7 +98,7 @@ function vanBan(chu, giuDiem = true) {
   dongBang();
   return ra.join("");
 }
-const hinh = (ds) => (ds || []).map((h) => `<img class="hinh" src="hinh/${encodeURI(h)}" alt="Hình vẽ của câu hỏi" loading="lazy">`).join("");
+const hinh = (ds, lazy = true) => (ds || []).map((h) => `<img class="hinh" src="hinh/${encodeURI(h)}" alt="Hình vẽ của câu hỏi"${lazy ? ' loading="lazy"' : ' decoding="async"'}>`).join("");
 // Nhãn "a)" nằm cùng dòng với đoạn đầu.
 const kemNhan = (nhan, than) => (!nhan ? than : than.startsWith("<p>") ? `<p>${nhan} ${than.slice(3)}` : `<p>${nhan}</p>${than}`);
 
@@ -195,8 +204,15 @@ function trangDang([maNhom, maDang, so]) {
       <div id="ds"></div>
     </section></div>`;
   veDanhSach(n, dang, +so || 1, (t) => duong(dang, t));
-  for (const o of CHINH.querySelectorAll("[data-loc]"))
-    o.addEventListener("input", () => { loc[o.dataset.loc] = o.value; veDanhSach(n, dang, 1, (t) => duong(dang, t)); });
+  let henTim = 0;
+  for (const o of CHINH.querySelectorAll("[data-loc]")) {
+    o.addEventListener("input", () => {
+      loc[o.dataset.loc] = o.value;
+      clearTimeout(henTim);
+      if (o.type === "search") henTim = setTimeout(() => veDanhSach(n, dang, 1, (t) => duong(dang, t)), 90);
+      else veDanhSach(n, dang, 1, (t) => duong(dang, t));
+    });
+  }
   const luyen = document.getElementById("luyen-dang");
   if (luyen) luyen.onclick = () => {
     nho.kieu = "phieu";
@@ -524,14 +540,14 @@ function dungDe(de, suaDuoc = true) {
           ${phieu && !BO_DE ? "" : `<button type="button" class="doi" data-doi="${thoat(v.ma)}" aria-label="Đổi câu ${thoat(v.ma)}">${bt("doi")}Đổi câu</button>`}
           ${TUONG_TU?.duoc(cau) ? `<button type="button" class="doi" data-doi-so="${thoat(v.ma)}" aria-label="Đổi số câu ${thoat(v.ma)}">${bt("so")}Đổi số</button>` : ""}
         </span>` : ""}
-        ${kemNhan(phan ? `<b>${thoat(phan)})</b>` : "", than)}${hinh(cau.hinh)}
-        ${ban.cac_y.map((y, i) => (n > 1 ? kemNhan(nhanY(phan, i, n), vanBan(y.noi_dung)) : "") + hinh(y.hinh)).join("")}
+        ${kemNhan(phan ? `<b>${thoat(phan)})</b>` : "", than)}${hinh(cau.hinh, false)}
+        ${ban.cac_y.map((y, i) => (n > 1 ? kemNhan(nhanY(phan, i, n), vanBan(y.noi_dung)) : "") + hinh(y.hinh, false)).join("")}
         ${dangSua ? formSua(v, phan, ban) : ""}</div>`;
       const giu = !phieu && cau.cac_y.every((y, i) => y.diem !== null && Math.abs(y.diem - diem[i]) < 1e-6);
       da += ban.cac_y.map((y, i) => {
         const nhan = [phan ? `${phan})` : "", nhanY(phan, i, n)].filter(Boolean).join(" ");
         const dau = [nhan && `<b>${thoat(nhan)}</b>`, phieu ? "" : `<i>(${soDiem(diem[i])} điểm)</i>`].filter(Boolean).join(" ");
-        const anh = hinh(y.hinh_dap_an);
+        const anh = hinh(y.hinh_dap_an, false);
         const loi = vanBan(y.dap_an || "Chưa có đáp án.", giu);
         return anh ? `<div class="y-da">${dau ? `<p class="nhan-da">${dau}</p>` : ""}<div class="khung-hinh-da">${anh}</div>${loi}</div>` : kemNhan(dau, loi);
       }).join("") + `<p class="nguon">${ban.soMoi ? "Dựa theo" : "Nguồn:"} ${thoat(tenDe(cau))}, câu ${thoat(cau.vi_tri)}${ban.tuongTu ? "; số liệu đã đổi, đáp án do máy tính và kiểm tra lại" : ban.soMoi ? "; số liệu đã đổi so với đề gốc, đáp án đã sửa nháp" : `${laAI(cau) ? "; lời giải do AI" : ""}${ban.daSua ? "; đã sửa nháp" : ""}`}.</p>`;
@@ -785,7 +801,12 @@ function veTaoDe(bao = "") {
       luuNho();
     };
   }
-  document.getElementById("tim-nguon").oninput = (e) => { timNguon = e.target.value; veNguon(); };
+  let henNguon = 0;
+  document.getElementById("tim-nguon").oninput = (e) => {
+    timNguon = e.target.value;
+    clearTimeout(henNguon);
+    henNguon = setTimeout(veNguon, 90);
+  };
   document.getElementById("ds-chon").onchange = (e) => {
     const o = e.target;
     if (!o.matches?.('input[type="checkbox"]')) return;
@@ -870,11 +891,20 @@ function veTaoDe(bao = "") {
   const xemDa = CHINH.querySelector(".xem-da");
   if (xemDa) xemDa.ontoggle = () => { if (!document.body.dataset.in) moDapAn = xemDa.open; };
 }
-// Mạng chậm thì chờ hình tối đa 10 giây rồi vẫn in.
-const choHinh = (noi) => Promise.race([
-  Promise.all([...noi.querySelectorAll(".to img")].map((i) => i.decode().catch(() => {}))),
-  new Promise((xong) => setTimeout(xong, 10000)),
-]);
+// Chờ đúng các hình của phần sắp in (tối đa 4 giây). Dùng sự kiện load/error thay vì decode() trên phần tử ẩn để không bị treo.
+const choHinh = (noi, boLoc = ".to img") => {
+  const ds = [...noi.querySelectorAll(boLoc)];
+  if (!ds.length) return Promise.resolve();
+  const doi = ds.map((img) => {
+    img.loading = "eager";
+    if (img.complete) return Promise.resolve();
+    return new Promise((xong) => {
+      img.addEventListener("load", xong, { once: true });
+      img.addEventListener("error", xong, { once: true });
+    });
+  });
+  return Promise.race([Promise.all(doi), new Promise((xong) => setTimeout(xong, 4000))]);
+};
 let dangChoIn = false;
 let traLaiIn = null; // Trả trang về như trước khi in.
 // boDe: các mã cần in chung một lượt, mỗi mã một trang mới, dựng tạm rồi bỏ. Không có thì in đề đang mở.
@@ -884,6 +914,8 @@ async function inRa(phan, boDe) {
   dangChoIn = true;
   traLaiIn?.(); // Có trình duyệt không báo khi in xong.
   const khung = boDe && document.createElement("div");
+  const nutIn = [...CHINH.querySelectorAll(boDe ? "[data-in-bo]" : "[data-in]")];
+  for (const b of nutIn) b.disabled = true;
   try {
     if (khung) {
       khung.className = "in-bo";
@@ -891,9 +923,8 @@ async function inRa(phan, boDe) {
       khung.innerHTML = boDe.map((de) => `<div class="to">${dungDe(de, false)[phan === "de" ? 0 : 1]}</div>`).join("");
       CHINH.append(khung);
     }
-    await choHinh(khung || CHINH);
     const xem = CHINH.querySelector(".xem-da");
-    if (!xem || (khung && !khung.isConnected)) return; // Đã sang chỗ khác trong lúc chờ hình.
+    if (!xem || (khung && !khung.isConnected)) return;
     const ten = document.title, mo = xem.open;
     const traLai = () => {
       removeEventListener("afterprint", traLai);
@@ -904,8 +935,11 @@ async function inRa(phan, boDe) {
       khung?.remove();
     };
     traLaiIn = traLai;
+    // Mở phần đáp án TRƯỚC khi chờ hình để trình duyệt tải ảnh đáp án ngay.
+    if (!khung && phan === "da") xem.open = true;
+    await choHinh(khung || CHINH, khung ? "img" : phan === "da" ? "#to-da img" : "#to-de img");
+    if (khung && !khung.isConnected) { traLai(); return; } // Đã sang chỗ khác trong lúc chờ hình.
     addEventListener("afterprint", traLai);
-    if (!khung) xem.open = true;
     document.body.dataset.in = khung ? "bo" : phan;
     // Thành tên file khi lưu PDF.
     document.title = `${phan === "da" ? "dap-an" : !khung && laPhieu(nho.de) ? "phieu" : "de"}${khung ? "-bo" : ""}-${(khung ? boDe[0] : nho.de).ma}`;
@@ -916,6 +950,7 @@ async function inRa(phan, boDe) {
     const bao = document.getElementById("bao");
     if (bao) bao.textContent = "Chưa in được. Hãy thử lại.";
   } finally {
+    for (const b of nutIn) b.disabled = false;
     dangChoIn = false;
   }
 }
@@ -986,6 +1021,7 @@ function trangChu() {
 let timDe = "";
 let locLoai = "";
 let locKi = "";
+const TIM_DE_MAP = new Map(Object.entries(CAC_DE).map(([i, d]) => [i, boDau(`${d.truong} ${d.tieu_de}`)]));
 function trangDe([id]) {
   const de = CAC_DE[id];
   if (de) {
@@ -1002,7 +1038,7 @@ function trangDe([id]) {
     locLoai = oLoai.value;
     locKi = oKi.value;
     const tu = tuTim(timDe);
-    const ds = THU_TU_DE.map((i) => [i, CAC_DE[i]]).filter(([, d]) => { const c = boDau(`${d.truong} ${d.tieu_de}`); return (!locLoai || loaiDe(d) === locLoai) && (!locKi || String(d.hoc_ki) === locKi) && tu.every((t) => c.includes(t)); });
+    const ds = THU_TU_DE.map((i) => [i, CAC_DE[i]]).filter(([i, d]) => { const c = TIM_DE_MAP.get(i) || ""; return (!locLoai || loaiDe(d) === locLoai) && (!locKi || String(d.hoc_ki) === locKi) && tu.every((t) => c.includes(t)); });
     document.getElementById("ds-de").innerHTML = ds.length
       ? `<p class="phu">${ds.length} đề</p><ul class="ds-de">${ds.map(([i, d]) => {
         const the = [d.nam_hoc, loaiDe(d) !== "vao_10" && d.hoc_ki && `Học kì ${d.hoc_ki}`, SO_CAU_DE.get(i) && `${SO_CAU_DE.get(i)} câu`].filter(Boolean);
@@ -1010,7 +1046,9 @@ function trangDe([id]) {
       }).join("")}</ul>`
       : '<p class="trong">Không có đề nào khớp. Thử bỏ bớt điều kiện lọc.</p>';
   };
-  o.oninput = oLoai.oninput = oKi.oninput = ve;
+  let henTim = 0;
+  o.oninput = () => { clearTimeout(henTim); henTim = setTimeout(ve, 90); };
+  oLoai.oninput = oKi.oninput = ve;
   ve();
 }
 
