@@ -1105,7 +1105,7 @@ if (nutMau) {
   heThongToi.addEventListener("change", () => { if (!document.documentElement.dataset.giaoDien) capNhatNutMau(); });
   capNhatNutMau();
 }
-// Hộp ủng hộ cà phê (VietQR).
+// Hộp ủng hộ cà phê.
 const hopDonate = document.getElementById("hop-donate");
 if (hopDonate) {
   document.addEventListener("click", (e) => { if (e.target.closest("[data-mo-donate]")) hopDonate.showModal(); });

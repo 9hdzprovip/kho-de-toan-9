@@ -326,8 +326,6 @@ a[target="_blank"] .bt { margin-left: 5px; vertical-align: -.16em; }
 .dau-donate { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; padding-right: 28px; }
 .dau-donate h2 { margin: 0 0 4px; font-size: 1.08rem; }
 .dau-donate p { margin: 0; color: var(--mo); font-size: .88rem; line-height: 1.48; }
-.khung-qr { background: #fff; border: 1px solid var(--vien); border-radius: 10px; padding: 10px; margin: 0 auto 14px; max-width: 280px; }
-.khung-qr img { display: block; width: 100%; height: auto; border-radius: 6px; }
 .tt-bank { margin: 0 0 14px; border: 1px solid var(--vien); border-radius: 8px; background: var(--nen); overflow: hidden; font-size: .9rem; }
 .tt-bank > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; }
 .tt-bank > div + div { border-top: 1px solid var(--vien); }
@@ -336,8 +334,7 @@ a[target="_blank"] .bt { margin-left: 5px; vertical-align: -.16em; }
 .tt-bank code { font: 600 .9rem/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; }
 .so-tk { display: inline-flex; align-items: center; gap: 8px; }
 .nut-chep { padding: 3px 9px; font-size: .78rem; font-weight: 500; border-color: var(--vien-dam); white-space: nowrap; flex: none; }
-.chan-donate { display: grid; gap: 10px; text-align: center; }
-.chan-donate .nut-phu { width: 100%; padding: 8px 14px; font-size: .9rem; }
+.chan-donate { text-align: center; }
 .chan-donate p { margin: 0; color: var(--mo); font-size: .82rem; }
 
 @media (max-width: 1000px) {
