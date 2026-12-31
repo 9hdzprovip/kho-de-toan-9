@@ -970,6 +970,13 @@ function trangChu() {
       ${thanhNgang("Theo mức độ", "Số ý", Object.entries(MUC_DO).map(([k, ten]) => [ten, theoMuc.get(k) || 0]))}
       ${thanhNgang("Trường có nhiều đề nhất", "Số đề, bấm vào để xem", [...theoTruong].sort(giam).slice(0, 8).map(([ten, so]) => [ten, so, "#/de", ` data-mo-truong="${thoat(ten)}"`]))}
     </div>
+    <section class="khung-donate" aria-label="Ủng hộ duy trì kho đề">
+      <div class="trai-donate">
+        <span class="bieu-cafe" aria-hidden="true"><svg class="bt" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg></span>
+        <div><h2>Kho đề thấy hữu ích?</h2><p>Web luôn miễn phí. Nếu muốn tiếp động lực cập nhật đề mới, mời mình một ly cà phê nhé!</p></div>
+      </div>
+      <button type="button" class="nut-cafe" data-mo-donate><svg class="bt" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>Mời ly cà phê</button>
+    </section>
   </div>`;
   for (const a of CHINH.querySelectorAll("[data-mo-loai], [data-mo-truong]"))
     a.addEventListener("click", () => { locLoai = a.dataset.moLoai || ""; locKi = ""; timDe = a.dataset.moTruong || ""; });
@@ -1059,5 +1066,32 @@ if (nutMau) {
   });
   heThongToi.addEventListener("change", () => { if (!document.documentElement.dataset.giaoDien) capNhatNutMau(); });
   capNhatNutMau();
+}
+// Hộp ủng hộ cà phê (VietQR).
+const hopDonate = document.getElementById("hop-donate");
+if (hopDonate) {
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-mo-donate]")) hopDonate.showModal(); });
+  document.getElementById("dong-donate")?.addEventListener("click", () => hopDonate.close());
+  hopDonate.addEventListener("click", (e) => { if (e.target === hopDonate) hopDonate.close(); });
+  const nutChep = document.getElementById("chep-stk");
+  const soTk = document.getElementById("so-tk")?.textContent?.trim();
+  let henChep = 0;
+  nutChep?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(soTk);
+    } catch {
+      const tam = document.createElement("textarea");
+      tam.value = soTk;
+      tam.style.position = "fixed";
+      tam.style.opacity = "0";
+      document.body.appendChild(tam);
+      tam.select();
+      document.execCommand("copy");
+      tam.remove();
+    }
+    nutChep.textContent = "Đã chép";
+    clearTimeout(henChep);
+    henChep = setTimeout(() => { nutChep.textContent = "Sao chép"; }, 1800);
+  });
 }
 mo();
