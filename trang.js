@@ -1,6 +1,8 @@
 "use strict";
-const { nhom: NHOM, cau_truc: CAU_TRUC, thu_tu_de: THU_TU_GOC, cac_de: CAC_DE, cac_cau: CAC_CAU } = window.KHO;
+const { nhom: NHOM, cau_truc: CAU_TRUC, thu_tu_de: THU_TU_GOC, moi_them: MOI_THEM_GOC, cac_de: CAC_DE, cac_cau: CAC_CAU } = window.KHO;
 const THU_TU_DE = THU_TU_GOC || Object.keys(CAC_DE);
+// Đề thực sự vừa thêm vào kho gần đây (không xếp theo tháng đăng của đề gốc trên toanmath).
+const DE_MOI_THEM = (MOI_THEM_GOC || ["20030", "20945", "19964", "19958", "19956"]).filter((i) => CAC_DE[i]);
 const MOI_TRANG = 10;
 const MUC_DO = { nhan_biet: "Nhận biết", thong_hieu: "Thông hiểu", van_dung: "Vận dụng", van_dung_cao: "Vận dụng cao" };
 const TEN_DANG = Object.fromEntries(NHOM.flatMap((n) => n.dang.map((d) => [d.ma, d.ten])));
@@ -962,7 +964,7 @@ function trangChu() {
         </ol>
       </div>
     </section>
-    <div class="hai-khung"><section class="khung"><h2>Đề mới thêm</h2><ul class="moi">${THU_TU_DE.slice(0, 5).map((i) => `<li><a href="#/de/${i}">${thoat(CAC_DE[i].tieu_de)}</a> <small>${soDep(SO_CAU_DE.get(i) || 0)} câu</small></li>`).join("")}</ul></section>
+    <div class="hai-khung"><section class="khung"><h2>Đề mới thêm</h2><p class="phu">Những đề vừa được đưa vào kho gần đây</p><ul class="moi">${(DE_MOI_THEM.length ? DE_MOI_THEM : THU_TU_DE).slice(0, 5).map((i) => `<li><a href="#/de/${i}">${thoat(CAC_DE[i].tieu_de)}</a> <small>${soDep(SO_CAU_DE.get(i) || 0)} câu</small></li>`).join("")}</ul></section>
       ${thanhNgang("Theo loại đề", "Số đề", Object.entries(LOAI_DE).filter(([k]) => theoLoai.get(k)).map(([k, ten]) => [ten, theoLoai.get(k), "#/de", ` data-mo-loai="${k}"`]))}
       ${thanhNgang("Theo năm học", "Số đề", [...theoNam].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([n, so]) => [n.replace("-", " – "), so]))}
       ${thanhNgang("Theo mức độ", "Số ý", Object.entries(MUC_DO).map(([k, ten]) => [ten, theoMuc.get(k) || 0]))}
