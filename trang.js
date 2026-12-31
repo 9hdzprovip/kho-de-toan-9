@@ -122,7 +122,10 @@ document.addEventListener("toggle", (e) => {
   const c = THEO_ID.get(d.dataset.id);
   d.querySelector(".dap-an").innerHTML = d.dataset.y.split(",").map((i) => {
     const y = c.cac_y[i];
-    return kemNhan(y.ky_hieu ? `<b>${thoat(y.ky_hieu)})</b>` : "", vanBan(y.dap_an || "Chưa có đáp án.")) + hinh(y.hinh_dap_an);
+    const nhan = y.ky_hieu ? `<b>${thoat(y.ky_hieu)})</b>` : "";
+    const anh = hinh(y.hinh_dap_an);
+    const loi = vanBan(y.dap_an || "Chưa có đáp án.");
+    return anh ? `<div class="y-da">${nhan ? `<p class="nhan-da">${nhan}</p>` : ""}${anh}${loi}</div>` : kemNhan(nhan, loi);
   }).join("");
 }, true);
 
@@ -506,7 +509,10 @@ function dungDe(de, suaDuoc = true) {
       const giu = !phieu && cau.cac_y.every((y, i) => y.diem !== null && Math.abs(y.diem - diem[i]) < 1e-6);
       da += ban.cac_y.map((y, i) => {
         const nhan = [phan ? `${phan})` : "", nhanY(phan, i, n)].filter(Boolean).join(" ");
-        return kemNhan([nhan && `<b>${thoat(nhan)}</b>`, phieu ? "" : `<i>(${soDiem(diem[i])} điểm)</i>`].filter(Boolean).join(" "), vanBan(y.dap_an || "Chưa có đáp án.", giu)) + hinh(y.hinh_dap_an);
+        const dau = [nhan && `<b>${thoat(nhan)}</b>`, phieu ? "" : `<i>(${soDiem(diem[i])} điểm)</i>`].filter(Boolean).join(" ");
+        const anh = hinh(y.hinh_dap_an);
+        const loi = vanBan(y.dap_an || "Chưa có đáp án.", giu);
+        return anh ? `<div class="y-da">${dau ? `<p class="nhan-da">${dau}</p>` : ""}${anh}${loi}</div>` : kemNhan(dau, loi);
       }).join("") + `<p class="nguon">${ban.soMoi ? "Dựa theo" : "Nguồn:"} ${thoat(tenDe(cau))}, câu ${thoat(cau.vi_tri)}${ban.tuongTu ? "; số liệu đã đổi, đáp án do máy tính và kiểm tra lại" : ban.soMoi ? "; số liệu đã đổi so với đề gốc, đáp án đã sửa nháp" : `${laAI(cau) ? "; lời giải do AI" : ""}${ban.daSua ? "; đã sửa nháp" : ""}`}.</p>`;
     }
   }

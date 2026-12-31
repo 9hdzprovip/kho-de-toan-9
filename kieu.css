@@ -112,6 +112,9 @@ summary .bt { transition: transform .15s; }
 details[open] > summary .bt { transform: rotate(90deg); }
 .ai { margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 4px; color: var(--vang); font-size: .76rem; }
 .dap-an { margin-top: 8px; padding: 2px 0 2px 18px; border-left: 2px solid var(--chinh); }
+.y-da + .y-da, .dap-an > p + .y-da, .to > p + .y-da, .to > .y-da + p { margin-top: 10px; }
+.nhan-da { margin: 0 0 2px; }
+.dap-an .hinh { margin: 6px 0 10px; }
 .buoc { color: var(--mo); font-size: .88em; }
 .so-trang { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 28px 0; font-variant-numeric: tabular-nums; }
 .so-trang > * { display: flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; border: 1px solid transparent; border-radius: 6px; font-weight: 500; text-decoration: none; }
@@ -196,6 +199,7 @@ details[open] > summary .bt { transform: rotate(90deg); }
 .dau-de { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; text-align: center; margin-bottom: 18px; }
 .to h3 { margin: 18px 0 6px; font-size: inherit; font-weight: 700; } .to h3 i { font-weight: 400; }
 .to .hinh { margin: 8px auto; max-height: 230px; }
+.to .y-da .hinh { margin: 6px auto 10px; }
 .to .bang table { margin: 0 auto; }
 .phan { position: relative; }
 .hanh-dong-cau { float: right; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px; margin: -2px -10px 6px 12px; font-family: "Be Vietnam Pro", "Segoe UI", sans-serif; }
@@ -309,8 +313,10 @@ a[target="_blank"] .bt { margin-left: 5px; vertical-align: -.16em; }
   body[data-in="bo"] .mot-cot { display: none; }
   body[data-in="bo"] .in-bo { display: block !important; } .in-bo .to + .to { break-before: page; }
   .to p, .bang, .hinh { break-inside: avoid; overflow: visible; }
-  .to h3 { break-after: avoid; font-size: 13pt; }
+  .to h3, .nhan-da { break-after: avoid; }
+  .to h3 { font-size: 13pt; }
   .to .hinh, .het { break-before: avoid; } /* Hình đi cùng lời của câu, chữ HẾT đi cùng câu cuối. */
+  .y-da .hinh { break-after: avoid; } /* Hình đáp án đi cùng lời giải ngay bên dưới. */
   .bang table:has(td:nth-child(7)) td { padding: 3px 5px; } /* Bảng nhiều cột vừa khổ A4 */
   .to p .katex .katex-base { width: auto; white-space: normal; } .to p .katex-base > * { white-space: nowrap; } /* Công thức dài hơn cả dòng thì xuống dòng, không bị cắt mép. */
   .hinh { max-height: 4.5cm; padding: 0; background: none; }
