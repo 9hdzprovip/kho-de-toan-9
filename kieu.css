@@ -314,19 +314,20 @@ a[target="_blank"] .bt { margin-left: 5px; vertical-align: -.16em; }
 /* Màn hình hẹp: hàng nút của câu nằm riêng một dòng, không ép chữ đề bài thành cột hẹp. */
 @media screen and (max-width: 600px) { .hanh-dong-cau { float: none; display: flex; justify-content: flex-start; margin: 0 0 6px -9px; } .dap-an { padding: 12px 14px; } }
 @media (prefers-reduced-motion: reduce) { summary .bt { transition: none; } }
+@page { size: A4; margin: 20mm; }
 @media print {
-  @page { size: A4; margin: 15mm 17mm 14mm 20mm; }
   :root { --giay: #fff; --chu: #000; --mo: #000; --vien: #000; --vien-dam: #000; }
-  body { background: #fff; color: #000; font: 13pt/1.4 "Times New Roman", serif; }
-  main { max-width: none; padding: 0; } .mot-cot { display: block; max-width: none; }
+  body { background: #fff; color: #000; font: 13pt/1.45 "Times New Roman", serif; }
+  main { max-width: none; padding: 0; } .mot-cot, .ban-lam { display: block; max-width: none; }
   .dau-trang, .cuoi-trang, h1, #bao, .o-chon, .lich-su, .dieu-khien, .loc, .nguon-che-do, .chon-de, .nut, .loi, .hanh-dong-cau, .sua-cau, .xem-da > summary, .khong-in { display: none; }
   .o-de { margin: 0; }
   .to { border: 0; padding: 0; margin: 0; border-radius: 0; font: inherit; }
+  .cau { border: 0; padding: 10px 0; margin: 0; border-radius: 0; }
   body[data-in="de"] .xem-da, body[data-in="da"] #to-de { display: none; }
   body[data-in="bo"] .mot-cot { display: none; }
   body[data-in="bo"] .in-bo { display: block !important; } .in-bo .to + .to { break-before: page; }
   .to p, .bang, .hinh { break-inside: avoid; overflow: visible; }
-  .to h3, .nhan-da { break-after: avoid; }
+  .to h3, .nhan-da, .to p:has(> b:first-child:last-child) { break-after: avoid; }
   .to h3 { font-size: 13pt; }
   .to .hinh, .het { break-before: avoid; } /* Hình đi cùng lời của câu, chữ HẾT đi cùng câu cuối. */
   .khung-hinh-da, .y-da .hinh { break-after: avoid; } /* Hình đáp án đi cùng lời giải ngay bên dưới. */
