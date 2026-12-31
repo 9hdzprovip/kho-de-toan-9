@@ -970,12 +970,13 @@ function trangChu() {
     </div>
   </div>`;
   for (const a of CHINH.querySelectorAll("[data-mo-loai], [data-mo-truong]"))
-    a.addEventListener("click", () => { locLoai = a.dataset.moLoai || ""; timDe = a.dataset.moTruong || ""; });
+    a.addEventListener("click", () => { locLoai = a.dataset.moLoai || ""; locKi = ""; timDe = a.dataset.moTruong || ""; });
 }
 
 /* ---------- Trang: đề các trường ---------- */
 let timDe = "";
 let locLoai = "";
+let locKi = "";
 function trangDe([id]) {
   const de = CAC_DE[id];
   if (de) {
@@ -985,19 +986,22 @@ function trangDe([id]) {
     return;
   }
   CHINH.innerHTML = `<section class="mot-cot"><h1>Đề các trường</h1>
-    <div class="loc">${oChon("loai", "Loại", [["", "Tất cả"], ...Object.entries(LOAI_DE).filter(([k]) => Object.values(CAC_DE).some((d) => loaiDe(d) === k))], locLoai)}<label class="rong">Tìm theo trường hoặc tên đề<input type="search" id="tim-de" value="${thoat(timDe)}" placeholder="Ví dụ: Cầu Giấy, cuối kì 1"></label></div><div id="ds-de"></div></section>`;
-  const o = document.getElementById("tim-de"), oLoai = CHINH.querySelector('[data-loc="loai"]');
+    <div class="loc">${oChon("loai", "Loại", [["", "Tất cả"], ...Object.entries(LOAI_DE).filter(([k]) => Object.values(CAC_DE).some((d) => loaiDe(d) === k))], locLoai)}${oChon("ki", "Học kì", [["", "Tất cả"], ["1", "Học kì 1"], ["2", "Học kì 2"]], locKi)}<label class="rong">Tìm theo trường hoặc tên đề<input type="search" id="tim-de" value="${thoat(timDe)}" placeholder="Ví dụ: Cầu Giấy, cuối kì 1"></label></div><div id="ds-de"></div></section>`;
+  const o = document.getElementById("tim-de"), oLoai = CHINH.querySelector('[data-loc="loai"]'), oKi = CHINH.querySelector('[data-loc="ki"]');
   const ve = () => {
     timDe = o.value;
     locLoai = oLoai.value;
+    locKi = oKi.value;
     const tu = tuTim(timDe);
-    const ds = THU_TU_DE.map((i) => [i, CAC_DE[i]]).filter(([, d]) => { const c = boDau(`${d.truong} ${d.tieu_de}`); return (!locLoai || loaiDe(d) === locLoai) && tu.every((t) => c.includes(t)); });
-    document.getElementById("ds-de").innerHTML = `<p class="phu">${ds.length} đề</p><ul class="ds-de">${ds.map(([i, d]) => {
-      const the = [d.nam_hoc, loaiDe(d) !== "vao_10" && d.hoc_ki && `Học kì ${d.hoc_ki}`, SO_CAU_DE.get(i) && `${SO_CAU_DE.get(i)} câu`].filter(Boolean);
-      return `<li><a href="#/de/${i}"><strong>${thoat(d.tieu_de)}</strong><span class="nhan-de">${the.map((t) => `<span>${thoat(t)}</span>`).join("")}</span></a></li>`;
-    }).join("")}</ul>`;
+    const ds = THU_TU_DE.map((i) => [i, CAC_DE[i]]).filter(([, d]) => { const c = boDau(`${d.truong} ${d.tieu_de}`); return (!locLoai || loaiDe(d) === locLoai) && (!locKi || String(d.hoc_ki) === locKi) && tu.every((t) => c.includes(t)); });
+    document.getElementById("ds-de").innerHTML = ds.length
+      ? `<p class="phu">${ds.length} đề</p><ul class="ds-de">${ds.map(([i, d]) => {
+        const the = [d.nam_hoc, loaiDe(d) !== "vao_10" && d.hoc_ki && `Học kì ${d.hoc_ki}`, SO_CAU_DE.get(i) && `${SO_CAU_DE.get(i)} câu`].filter(Boolean);
+        return `<li><a href="#/de/${i}"><strong>${thoat(d.tieu_de)}</strong><span class="nhan-de">${the.map((t) => `<span>${thoat(t)}</span>`).join("")}</span></a></li>`;
+      }).join("")}</ul>`
+      : '<p class="trong">Không có đề nào khớp. Thử bỏ bớt điều kiện lọc.</p>';
   };
-  o.oninput = oLoai.oninput = ve;
+  o.oninput = oLoai.oninput = oKi.oninput = ve;
   ve();
 }
 
