@@ -930,7 +930,6 @@ const loaiDe = (d) => {
 const phutLam = (d) => d.thoi_gian || (loaiDe(d) === "vao_10" && !/Nguyễn Tất Thành/.test(d.truong) ? 120 : 90);
 const soDep = (n) => n.toLocaleString("vi-VN");
 const demTheo = (ds, khoa) => ds.reduce((m, x) => m.set(khoa(x), (m.get(khoa(x)) || 0) + 1), new Map());
-let luotVao; // Hỏi GoatCounter một lần mỗi lần mở web.
 
 // hang: [tên, số, đường dẫn, thuộc tính thêm]
 function thanhNgang(tieuDe, chuThich, hang) {
@@ -950,8 +949,16 @@ function trangChu() {
     <section class="mo-dau"><h1>Kho đề Toán 9 Hà Nội</h1>
       <p>Đề của các trường ở Hà Nội, tách thành từng câu, xếp theo dạng và có đáp án.</p>
       <p class="nut"><a class="nut-chinh" href="#/tao-de">${bt("tao")}Tạo đề luyện tập</a><a class="nut-phu" href="#/de">${bt("de")}Xem đề các trường</a></p>
-    <div class="cac-o">${o(soDep(cacDe.length), "đề")}${o(soDep(CAC_CAU.length), "câu hỏi")}${o(soDep(theoTruong.size), "trường và phòng giáo dục")}<div class="o-so" id="luot-vao" hidden><b></b> <span>lượt vào web</span></div></div></section>
+    <div class="cac-o">${o(soDep(cacDe.length), "đề")}${o(soDep(CAC_CAU.length), "câu hỏi")}${o(soDep(theoTruong.size), "trường và phòng giáo dục")}</div></section>
     <section class="khung"><h2>Câu hỏi theo dạng bài</h2><nav class="muc-luc" aria-label="Dạng bài">${NHOM.filter((n) => demNhom[n.ma]).map((n) => `<a href="#/dang/${n.ma}">${bt(n.ma)}<span>${thoat(n.ten)}</span><small>${soDep(demNhom[n.ma])}</small></a>`).join("")}</nav></section>
+    <section class="khung huong-dan-nhanh">
+      <div class="dau-hd"><h2>Hướng dẫn sử dụng nhanh</h2><a href="https://www.tiktok.com/@9hdzprovip" target="_blank" rel="noopener"><svg class="bt" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>Video hướng dẫn trên TikTok @9hdzprovip</a></div>
+      <ol class="buoc-dung">
+        <li><b>1</b><div><strong>Tìm câu theo dạng</strong><p>Chọn dạng bài và mức độ, mở <i>Xem đáp án</i> để xem hình vẽ phía trên lời giải, bấm vào hình để phóng to.</p></div></li>
+        <li><b>2</b><div><strong>Tạo đề &amp; đổi số</strong><p>Dựng đề theo cấu trúc Hà Nội hoặc phiếu luyện tập; có thể đổi câu, đổi số liệu, sửa nháp và tạo nhiều mã đề.</p></div></li>
+        <li><b>3</b><div><strong>In hoặc lưu PDF</strong><p>Bấm <i>In đề</i> hoặc <i>In đáp án</i> ra khổ A4 căn sẵn lề 20mm (chọn Lề: Mặc định trong hộp thoại in).</p></div></li>
+      </ol>
+    </section>
     <div class="hai-khung"><section class="khung"><h2>Đề mới thêm</h2><ul class="moi">${THU_TU_DE.slice(0, 5).map((i) => `<li><a href="#/de/${i}">${thoat(CAC_DE[i].tieu_de)}</a> <small>${soDep(SO_CAU_DE.get(i) || 0)} câu</small></li>`).join("")}</ul></section>
       ${thanhNgang("Theo loại đề", "Số đề", Object.entries(LOAI_DE).filter(([k]) => theoLoai.get(k)).map(([k, ten]) => [ten, theoLoai.get(k), "#/de", ` data-mo-loai="${k}"`]))}
       ${thanhNgang("Theo năm học", "Số đề", [...theoNam].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([n, so]) => [n.replace("-", " – "), so]))}
@@ -961,12 +968,6 @@ function trangChu() {
   </div>`;
   for (const a of CHINH.querySelectorAll("[data-mo-loai], [data-mo-truong]"))
     a.addEventListener("click", () => { locLoai = a.dataset.moLoai || ""; timDe = a.dataset.moTruong || ""; });
-  // Bị chặn hoặc chưa bật bộ đếm công khai thì ẩn ô này.
-  luotVao ||= fetch("https://khodetoan9.goatcounter.com/counter/%2F.json").then((r) => (r.ok ? r.json() : null)).then((x) => Number(String(x?.count ?? "").replace(/\D/g, ""))).catch(() => 0);
-  luotVao.then((n) => {
-    const e = document.getElementById("luot-vao");
-    if (n && e) { e.querySelector("b").textContent = soDep(n); e.hidden = false; }
-  });
 }
 
 /* ---------- Trang: đề các trường ---------- */
