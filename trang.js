@@ -921,7 +921,7 @@ async function inRa(phan, boDe) {
 }
 
 /* ---------- Trang chủ ---------- */
-const LOAI_DE = { vao_10: "Vào lớp 10", giua: "Giữa kì", cuoi: "Cuối kì", khao_sat: "Khảo sát, kiểm tra", de_cuong: "Đề cương ôn tập" };
+const LOAI_DE = { vao_10: "Thi thử vào 10", giua: "Giữa kì", cuoi: "Cuối kì", khao_sat: "Khảo sát, kiểm tra", de_cuong: "Đề cương ôn tập" };
 const loaiDe = (d) => {
   const t = d.tieu_de.toLowerCase();
   if (/vào (lớp )?10|tuyển sinh lớp 10/.test(t)) return "vao_10";
