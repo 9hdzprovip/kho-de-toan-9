@@ -953,11 +953,14 @@ function trangChu() {
     <section class="khung"><h2>Câu hỏi theo dạng bài</h2><nav class="muc-luc" aria-label="Dạng bài">${NHOM.filter((n) => demNhom[n.ma]).map((n) => `<a href="#/dang/${n.ma}">${bt(n.ma)}<span>${thoat(n.ten)}</span><small>${soDep(demNhom[n.ma])}</small></a>`).join("")}</nav></section>
     <section class="khung huong-dan-nhanh">
       <div class="dau-hd"><h2>Hướng dẫn sử dụng nhanh</h2><a href="https://www.tiktok.com/@9hdzprovip" target="_blank" rel="noopener"><svg class="bt" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>Video hướng dẫn trên TikTok @9hdzprovip</a></div>
-      <ol class="buoc-dung">
-        <li><b>1</b><div><strong>Tìm câu theo dạng</strong><p>Chọn dạng bài và mức độ, mở <i>Xem đáp án</i> để xem hình vẽ phía trên lời giải, bấm vào hình để phóng to.</p></div></li>
-        <li><b>2</b><div><strong>Tạo đề &amp; đổi số</strong><p>Dựng đề theo cấu trúc Hà Nội hoặc phiếu luyện tập; có thể đổi câu, đổi số liệu, sửa nháp và tạo nhiều mã đề.</p></div></li>
-        <li><b>3</b><div><strong>In hoặc lưu PDF</strong><p>Bấm <i>In đề</i> hoặc <i>In đáp án</i> ra khổ A4 căn sẵn lề 20mm (chọn Lề: Mặc định trong hộp thoại in).</p></div></li>
-      </ol>
+      <div class="than-hd">
+        <figure class="khung-video"><video controls preload="metadata" playsinline poster="video/huong-dan-poster.png" aria-label="Video hướng dẫn sử dụng Kho đề Toán 9"><source src="video/huong-dan.mp4" type="video/mp4">Trình duyệt không hỗ trợ phát video.</video></figure>
+        <ol class="buoc-dung">
+          <li><b>1</b><div><strong>Tìm câu theo dạng</strong><p>Chọn dạng bài và mức độ, mở <i>Xem đáp án</i> để xem hình vẽ phía trên lời giải, bấm vào hình để phóng to.</p></div></li>
+          <li><b>2</b><div><strong>Tạo đề &amp; đổi số</strong><p>Dựng đề theo cấu trúc Hà Nội hoặc phiếu luyện tập; có thể đổi câu, đổi số liệu, sửa nháp và tạo nhiều mã đề.</p></div></li>
+          <li><b>3</b><div><strong>In hoặc lưu PDF</strong><p>Bấm <i>In đề</i> hoặc <i>In đáp án</i> ra khổ A4 căn sẵn lề 20mm (chọn Lề: Mặc định trong hộp thoại in).</p></div></li>
+        </ol>
+      </div>
     </section>
     <div class="hai-khung"><section class="khung"><h2>Đề mới thêm</h2><ul class="moi">${THU_TU_DE.slice(0, 5).map((i) => `<li><a href="#/de/${i}">${thoat(CAC_DE[i].tieu_de)}</a> <small>${soDep(SO_CAU_DE.get(i) || 0)} câu</small></li>`).join("")}</ul></section>
       ${thanhNgang("Theo loại đề", "Số đề", Object.entries(LOAI_DE).filter(([k]) => theoLoai.get(k)).map(([k, ten]) => [ten, theoLoai.get(k), "#/de", ` data-mo-loai="${k}"`]))}
