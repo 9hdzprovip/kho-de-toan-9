@@ -1036,4 +1036,28 @@ addEventListener("storage", (e) => {
   giuTieuDiem(veLichSu);
   if (daDoi) document.getElementById("bao").textContent = "Đề này vừa được sửa ở tab khác. Bấm Lưu sửa thì câu đang gõ sẽ thay bản ở tab đó.";
 });
+// Nút chuyển chế độ sáng / tối, lưu lựa chọn vào localStorage.
+const nutMau = document.getElementById("doi-mau");
+if (nutMau) {
+  const heThongToi = matchMedia("(prefers-color-scheme: dark)");
+  const dangToi = () => {
+    const chon = document.documentElement.dataset.giaoDien;
+    return chon ? chon === "toi" : heThongToi.matches;
+  };
+  const capNhatNutMau = () => {
+    const toi = dangToi();
+    const nhan = toi ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối";
+    nutMau.setAttribute("aria-label", nhan);
+    nutMau.title = nhan;
+    nutMau.querySelector(".nhan-mau").textContent = toi ? "Sáng" : "Tối";
+  };
+  nutMau.addEventListener("click", () => {
+    const moi = dangToi() ? "sang" : "toi";
+    document.documentElement.dataset.giaoDien = moi;
+    try { localStorage.setItem("kho-giao-dien", moi); } catch {}
+    capNhatNutMau();
+  });
+  heThongToi.addEventListener("change", () => { if (!document.documentElement.dataset.giaoDien) capNhatNutMau(); });
+  capNhatNutMau();
+}
 mo();

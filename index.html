@@ -6,6 +6,7 @@
   <title>Kho đề Toán 9 Hà Nội</title>
   <meta name="description" content="Câu hỏi Toán 9 xếp theo dạng, có đáp án, và công cụ tạo đề luyện tập theo cấu trúc Hà Nội.">
   <link rel="icon" href="bieu-tuong.svg" type="image/svg+xml">
+  <script>try{const t=localStorage.getItem("kho-giao-dien");if(t==="sang"||t==="toi")document.documentElement.dataset.giaoDien=t;}catch{}</script>
   <link rel="stylesheet" href="katex/katex.min.css">
   <link rel="stylesheet" href="kieu.css">
 </head>
@@ -18,6 +19,7 @@
       <a href="#/tao-de" data-trang="tao-de"><svg class="bt" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/></svg>Tạo đề</a>
       <a href="#/de" data-trang="de"><svg class="bt" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10"/><path d="M18 5v17"/><path d="m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6"/><path d="M6 5v17"/><circle cx="12" cy="9" r="2"/></svg>Đề các trường</a>
     </nav>
+    <button type="button" class="nut-mau" id="doi-mau" aria-label="Chuyển sang chế độ tối" title="Chuyển sang chế độ tối"><svg class="bt bt-toi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="bt bt-sang" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><span class="nhan-mau">Tối</span></button>
   </header>
   <main id="noi-dung" tabindex="-1"><p class="trong">Đang tải câu hỏi…</p></main>
   <footer class="cuoi-trang">

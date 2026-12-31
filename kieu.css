@@ -16,14 +16,25 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-giao-dien="sang"]) {
     --nen: #0f171d; --giay: #172129; --chu: #e4ebf0; --mo: #99aab7; --vien: #2a3843; --vien-dam: #465966;
     --chinh: #7cc4f0; --chinh-dam: #a5d8f7; --chinh-nhat: #1a3547; --nut: #15699f; --nut-dam: #1b7dbc;
     --vang: #f2c66d; --vang-nhat: #3a2e14; --do: #ff8a80;
     color-scheme: dark;
   }
-  .hinh { background: #fff; padding: 6px; }
+  :root:not([data-giao-dien="sang"]) .hinh { background: #fff; padding: 6px; }
+  :root:not([data-giao-dien="sang"]) .nut-mau .bt-toi { display: none; }
+  :root:not([data-giao-dien="sang"]) .nut-mau .bt-sang { display: block; }
 }
+:root[data-giao-dien="toi"] {
+  --nen: #0f171d; --giay: #172129; --chu: #e4ebf0; --mo: #99aab7; --vien: #2a3843; --vien-dam: #465966;
+  --chinh: #7cc4f0; --chinh-dam: #a5d8f7; --chinh-nhat: #1a3547; --nut: #15699f; --nut-dam: #1b7dbc;
+  --vang: #f2c66d; --vang-nhat: #3a2e14; --do: #ff8a80;
+  color-scheme: dark;
+}
+:root[data-giao-dien="toi"] .hinh { background: #fff; padding: 6px; }
+:root[data-giao-dien="toi"] .nut-mau .bt-toi { display: none; }
+:root[data-giao-dien="toi"] .nut-mau .bt-sang { display: block; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--nen); color: var(--chu); font: 16px/1.6 "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; }
@@ -48,6 +59,8 @@ small { color: var(--mo); font-size: .84em; font-variant-numeric: tabular-nums; 
 .dau-trang nav a { display: flex; align-items: center; gap: 8px; border-block: 2px solid transparent; color: var(--mo); font-size: .94rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
 .dau-trang nav a:hover { color: var(--chu); }
 .dau-trang nav a[aria-current] { color: var(--chinh); border-bottom-color: var(--chinh); }
+.nut-mau { margin-left: auto; align-self: center; flex: none; padding: 6px 12px; font-size: .86rem; border-color: var(--vien); color: var(--mo); }
+.nut-mau .bt-sang { display: none; }
 
 /* Ô nhập và nút */
 select, input, button, .nut-chinh, .nut-phu {
@@ -306,8 +319,9 @@ a[target="_blank"] .bt { margin-left: 5px; vertical-align: -.16em; }
 }
 @media (max-width: 820px) {
   main { padding: 20px 16px 36px; }
-  .dau-trang { position: static; flex-direction: column; gap: 0; padding: 0; }
+  .dau-trang { position: relative; flex-direction: column; gap: 0; padding: 0; }
   .hieu { padding: 8px 16px; }
+  .nut-mau { position: absolute; top: 9px; right: 16px; padding: 6px 10px; }
   .dau-trang nav { gap: 0; border-top: 1px solid var(--vien); }
   .dau-trang nav a { flex: 1 1 auto; flex-direction: column; justify-content: center; gap: 2px; padding: 7px 2px 5px; font-size: .75rem; }
   .dau-trang nav .bt { width: 20px; height: 20px; }
@@ -333,7 +347,7 @@ a[target="_blank"] .bt { margin-left: 5px; vertical-align: -.16em; }
 @media (prefers-reduced-motion: reduce) { summary .bt { transition: none; } }
 @page { size: A4; margin: 20mm; }
 @media print {
-  :root { --giay: #fff; --chu: #000; --mo: #000; --vien: #000; --vien-dam: #000; }
+  :root, :root[data-giao-dien] { --giay: #fff; --chu: #000; --mo: #000; --vien: #000; --vien-dam: #000; color-scheme: light; }
   body { background: #fff; color: #000; font: 13pt/1.45 "Times New Roman", serif; }
   main { max-width: none; padding: 0; } .mot-cot, .ban-lam { display: block; max-width: none; }
   .dau-trang, .cuoi-trang, h1, #bao, .o-chon, .lich-su, .dieu-khien, .loc, .nguon-che-do, .chon-de, .nut, .loi, .hanh-dong-cau, .sua-cau, .xem-da > summary, .khong-in { display: none; }
@@ -352,6 +366,6 @@ a[target="_blank"] .bt { margin-left: 5px; vertical-align: -.16em; }
   .hop-hinh { display: none !important; }
   .bang table:has(td:nth-child(7)) td { padding: 3px 5px; } /* Bảng nhiều cột vừa khổ A4 */
   .to p .katex .katex-base { width: auto; white-space: normal; } .to p .katex-base > * { white-space: nowrap; } /* Công thức dài hơn cả dòng thì xuống dòng, không bị cắt mép. */
-  .hinh { max-height: 4.5cm; padding: 0; background: none; }
+  :root[data-giao-dien="toi"] .hinh, .hinh { max-height: 4.5cm; padding: 0; background: none; }
   .to .hinh { max-height: 4.5cm; }
 }
